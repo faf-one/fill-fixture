@@ -1,0 +1,36 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read               # the tests never run with write access
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: taiki-e/install-action@nextest
+      - name: Run tests
+        run: cargo nextest run --profile ci --workspace
+      - name: Upload the test report
+        if: ${{ !cancelled() }}    # a failed run uploads too
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-output
+          path: target/nextest/ci/junit.xml
+
+  receipt:
+    needs: test
+    # runs when the tests failed too; only for pushes to main
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    permissions:
+      contents: write              # lets this job, and only this job, save receipts
+    uses: Wolfe-Jam/taf-git/.github/workflows/receipt.yml@v3.0.2
+    with:
+      artifact-name: test-output
+      test-output-file: junit.xml
+      test-result: ${{ needs.test.result }}   # a red test job is recorded as FAILED
