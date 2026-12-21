@@ -22,7 +22,7 @@ jobs:
       - name: fafHub re-authors this repo at 100%
         # Daily (and by hand) only: a push may land before fafHub reads it.
         if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
-        run: python3 .github/trophy.py target/nextest/ci/junit.xml
+        run: python3 -B scripts/trophy.py target/nextest/ci/junit.xml
       - name: Upload the test report
         if: ${{ !cancelled() }}    # a failed run uploads too
         uses: actions/upload-artifact@v7

@@ -2,7 +2,7 @@
 
 A small Rust workspace that fafhub.one's deploy check reads on purpose with a tiny read budget, so the read is cut short and faf-cli's Mode B fill has to fetch the crates' manifests it didn't reach.
 
-Keep the crates past a 5-file read budget (more than five files sort before `crates/`), and don't change them without updating fafHub's `/health/fill` and `/health/trophy` tests.
+Keep the crates past a 5-file read budget (more than five files sort before `crates/`), and keep `.github/workflows/ci.yml` within the first five files (fafHub reads the CI from it; the fill fetches only manifests). Don't change either without updating fafHub's `/health/fill` and `/health/trophy` tests.
 
 ## No project.faf, on purpose
 
