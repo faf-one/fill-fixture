@@ -17,7 +17,9 @@ def ask():
     last = "no answer"
     for attempt in range(4):
         try:
-            with urllib.request.urlopen(URL, timeout=30) as res:
+            # Cloudflare refuses Python's default User-Agent (error 1010): name the caller.
+            req = urllib.request.Request(URL, headers={"User-Agent": "faf-one/fill-fixture daily check"})
+            with urllib.request.urlopen(req, timeout=30) as res:
                 return res.read().decode().strip()
         except urllib.error.HTTPError as e:
             last = f"{e.code} {e.read().decode().strip()}"
