@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: '17 6 * * *'           # daily: the tests, and fafHub's 100% of this repo
+  workflow_dispatch:
 
 jobs:
   test:
@@ -16,6 +19,10 @@ jobs:
       - uses: taiki-e/install-action@nextest
       - name: Run tests
         run: cargo nextest run --profile ci --workspace
+      - name: fafHub re-authors this repo at 100%
+        # Daily (and by hand) only: a push may land before fafHub reads it.
+        if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+        run: python3 .github/trophy.py target/nextest/ci/junit.xml
       - name: Upload the test report
         if: ${{ !cancelled() }}    # a failed run uploads too
         uses: actions/upload-artifact@v7
@@ -25,8 +32,8 @@ jobs:
 
   receipt:
     needs: test
-    # runs when the tests failed too; only for pushes to main
-    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    # runs when the tests failed too; only on main (pushes, the daily run, by hand)
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     permissions:
       contents: write              # lets this job, and only this job, save receipts
     uses: Wolfe-Jam/taf-git/.github/workflows/receipt.yml@v3.0.2
